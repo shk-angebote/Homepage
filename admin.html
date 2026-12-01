@@ -24,7 +24,7 @@
         <span class="text-xl font-black uppercase tracking-wider text-amber-500">Ashvale Tribes Admin</span>
         <span class="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/30 px-2.5 py-0.5 rounded-full font-mono">Server Control</span>
       </div>
-      <a href="/" class="text-xs font-bold text-stone-400 hover:text-amber-400 transition-colors">← Zurück zur Homepage</a>
+      <a href="./index.html" class="text-xs font-bold text-stone-400 hover:text-amber-400 transition-colors">← Zurück zur Homepage</a>
     </header>
 
     <main class="max-w-6xl mx-auto px-6 py-12">
@@ -33,7 +33,7 @@
           <h1 class="text-3xl font-black uppercase tracking-tight">Server- & Spieler-Zählerverwaltung</h1>
           <p class="text-stone-400 text-sm mt-1">Verwalte registrierte Stammesführer und Server-Status in Echtzeit.</p>
         </div>
-        <button id="refresh-btn" class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-amber-400 text-xs font-bold uppercase rounded-lg border border-stone-700 transition-all flex items-center gap-2">
+        <button id="refresh-btn" class="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-amber-400 text-xs font-bold uppercase rounded-lg border border-stone-700 transition-all flex items-center gap-2 cursor-pointer">
           Aktualisieren
         </button>
       </div>
@@ -65,7 +65,14 @@
     <script type="module">
       import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js';
       import { getFirestore, collection, getDocs, doc, updateDoc, setDoc } from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
-      import firebaseConfig from './firebase-applet-config.json';
+
+      const firebaseConfig = {
+        projectId: "nice-symbol-kflln",
+        appId: "1:1005652588713:web:0b064ef2d96a9ad69911b8",
+        apiKey: "AIzaSyCTh6vcbYEC2Bt5Jce3Gdkmaga2rp_MMTs",
+        authDomain: "nice-symbol-kflln.firebaseapp.com",
+        firestoreDatabaseId: "ai-studio-primevaldinosurv-ef050e3e-548d-4c50-aa88-4ace71085724"
+      };
 
       const app = initializeApp(firebaseConfig);
       const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -124,10 +131,10 @@
                 />
               </td>
               <td class="p-4 text-right space-x-2">
-                <button onclick="window.saveServer('${srv.id}')" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs uppercase rounded-lg transition-all">
+                <button onclick="window.saveServer('${srv.id}')" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs uppercase rounded-lg transition-all cursor-pointer">
                   Speichern
                 </button>
-                <button onclick="window.resetServer('${srv.id}')" class="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-bold text-xs uppercase rounded-lg transition-all">
+                <button onclick="window.resetServer('${srv.id}')" class="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-bold text-xs uppercase rounded-lg transition-all cursor-pointer">
                   Auf 0 setzen
                 </button>
               </td>
