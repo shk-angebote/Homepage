@@ -1,0 +1,6 @@
+{
+  "name": "PRIMEVAL: Dino Survival",
+  "description": "Epic homepage and interactive survival hub for PRIMEVAL, the ultimate dinosaur survival game featuring AI-powered survival advice, dinosaur dossier generator, and community playtests.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,23 @@
+{
+  "entities": {
+    "Server": {
+      "description": "Ashvale Tribes Game Servers status and player counts",
+      "properties": {
+        "id": { "type": "string", "description": "Server ID identifier" },
+        "name": { "type": "string", "maxLength": 100, "description": "Server name" },
+        "status": { "type": "string", "description": "Server status: online, maintenance, new" },
+        "version": { "type": "string", "maxLength": 20, "description": "Game version running on server" },
+        "registeredPlayers": { "type": "number", "description": "Number of registered tribal leaders / players on this server" }
+      },
+      "required": ["id", "name", "status", "version", "registeredPlayers"]
+    }
+  },
+  "firestore": {
+    "paths": {
+      "servers/{serverId}": {
+        "schema": "Server",
+        "description": "Individual game server document"
+      }
+    }
+  }
+}
