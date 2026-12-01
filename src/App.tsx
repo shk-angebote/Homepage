@@ -164,7 +164,7 @@ const translations = {
     hero: {
       badge: "Alpha v0.8.4 Yayında: dinosurvival.dpdns.org",
       title: "ASHVALE TRIBES: PRIMEVAL SURVIVAL",
-      subtitle: "Tarih öncesi devleri ehlileştirin, volkanik kayalardan geçilmez kaleler inşa edin ve kabilenizi zafere taşıyın.",
+      subtitle: "Tarih öncesi devleri ehlileştirin, volkanik kayalardan kaleler inşa edin ve kabilenizi zafere taşıyın.",
       playBtn: "Şimdi Oyna",
       discordBtn: "Discord'a Katıl",
       statsPlayers: "Aktif Kabile Lideri"
@@ -574,13 +574,12 @@ const translations = {
   }
 };
 
-// --- Activity Feed Data Structure (with realistic game examples) ---
 interface FeedItem {
   id: string;
   category: 'devlog' | 'server' | 'event' | 'fix';
   date: string;
-  title: { de: string; en: string; tr: string; fr: string; pl: string; nl: string; ko: string; zh: string };
-  description: { de: string; en: string; tr: string; fr: string; pl: string; nl: string; ko: string; zh: string };
+  title: Record<string, string>;
+  description: Record<string, string>;
 }
 
 const initialFeedItems: FeedItem[] = [
@@ -591,7 +590,7 @@ const initialFeedItems: FeedItem[] = [
     title: {
       de: 'Vorbereitung für Version v0.8.4 & Vulkan-Biom',
       en: 'Preparation for Version v0.8.4 & Volcano Biome',
-      tr: 'Sürüm v0.8.4 ve Volkan Biyomu Hazırlığı',
+      tr: 'v0.8.4 ve Volkan Biyomu Hazırlığı',
       fr: 'Préparation de la version v0.8.4 & Biome Volcanique',
       pl: 'Przygotowanie do wersji v0.8.4 i biomu wulkanicznego',
       nl: 'Voorbereiding op Versie v0.8.4 & Vulkaan Bioom',
@@ -687,8 +686,7 @@ const initialFeedItems: FeedItem[] = [
 ];
 
 export default function App() {
-  // Language state (localStorage with fallback to browser lang or DE)
-  const [lang, setLang] = useState<'de' | 'en' | 'tr' | 'fr' | 'pl' | 'nl' | 'ko' | 'zh'>(() => {
+  const [lang, setLang] = useState<keyof typeof translations>(() => {
     const saved = localStorage.getItem('ashvale_lang');
     if (saved && saved in translations) return saved as any;
     const browserLang = navigator.language.slice(0, 2);
@@ -702,32 +700,24 @@ export default function App() {
 
   const t = translations[lang] || translations.de;
 
-  // Active tab state
   const [activeTab, setActiveTab] = useState<'home' | 'compendium' | 'servers' | 'community'>('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Server stats state
   const [servers, setServers] = useState<ServerStats[]>([]);
   const [totalPlayers, setTotalPlayers] = useState<number>(0);
   const [statsLoading, setStatsLoading] = useState<boolean>(true);
   const [statsError, setStatsError] = useState<string>('');
 
-  // Activity feed state
   const [feedSearch, setFeedSearch] = useState('');
   const [feedCategory, setFeedCategory] = useState<string>('all');
 
-  // Dino Compendium state
   const [selectedDinoId, setSelectedDinoId] = useState<string>('t-rex');
-
-  // Gift code state
   const [copiedCode, setCopiedCode] = useState(false);
 
-  // Video sound state
   const [isVideoMuted, setIsVideoMuted] = useState(true);
   const [isVideoPlaying, setIsVideoPlaying] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  // Community Hub Links Configurator state (localStorage)
   const [discordLink, setDiscordLink] = useState(localStorage.getItem('ashvale_discord') || 'https://discord.gg/ashvaletribes');
   const [tiktokLink, setTiktokLink] = useState(localStorage.getItem('ashvale_tiktok') || 'https://tiktok.com/@ashvaletribes');
   const [domainLink, setDomainLink] = useState(localStorage.getItem('ashvale_domain') || 'https://dinosurvival.dpdns.org');
@@ -820,7 +810,7 @@ export default function App() {
         en: 'With raw meat and bola traps in the undergrowth. They hunt in packs of 3-5.',
         tr: 'Çalılar arasında çiğ et ve bola tuzaklarıyla evcilleştirilir.',
         fr: 'Avec de la viande crue et des pièges bolas dans les sous-bois.',
-        pl: 'Za pomocą surowego mięsa i pułapek z bolą w podszycie.',
+        pl: 'Za pomocą surowego mięsa i pułapek z bolą w podszyciu.',
         nl: 'Met rauw vlees en bola-vallen in het bosjes.',
         ko: '생고기와 볼라 덫으로 길들입니다. 3~5마리 무리로 사냥합니다.',
         zh: '在灌木丛中使用生肉和流星锤陷阱驯服。通常3-5只成群行动。'
@@ -947,7 +937,7 @@ export default function App() {
         tr: 'Demir, obsidyen ve metalleri toplamak için mükemmel bir zırh.',
         fr: 'La meilleure armure pour récolter le fer, l\'obsidienne et les métaux.',
         pl: 'Najlepszy pancerz do wydobywania żelaza, obsydianu i metali.',
-        nl: 'Het ultieme harnas voor het oogsten van ijzer en obsidiaan.',
+        nl: 'Het ultieme harnas voor het oogsten van ijzer, obsidiaan en metalen.',
         ko: '철, 흑요석, 금속 채집을 위한 최고의 장갑거북. 테크 시대를 위한 필수품.',
         zh: '采集铁矿、黑曜石和金属的终极装甲恐龙。通往科技时代不可或缺。'
       }
@@ -1019,7 +1009,7 @@ export default function App() {
           </div>
 
           <a 
-            href="/admin.html" 
+            href="./admin.html" 
             className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-stone-300 bg-stone-900 border border-stone-800 rounded-lg hover:bg-stone-800 transition-all hidden xl:flex items-center gap-1.5"
             title="Admin Panel"
           >
@@ -1055,7 +1045,7 @@ export default function App() {
             <span className="w-2 h-2 rounded-full bg-emerald-500" /> {t.nav.servers} ({totalPlayers})
           </button>
           <button onClick={() => { setActiveTab('community'); setMobileMenuOpen(false); }} className="text-left font-medium py-1">{t.nav.community}</button>
-          <a href="/admin.html" className="text-left font-medium py-1 text-amber-400">Admin Panel</a>
+          <a href="./admin.html" className="text-left font-medium py-1 text-amber-400">Admin Panel</a>
         </div>
       )}
 
@@ -1492,7 +1482,7 @@ export default function App() {
             </span>
           </div>
           <div className="flex items-center gap-6">
-            <a href="/admin.html" className="text-amber-400 hover:underline flex items-center gap-1 font-bold">
+            <a href="./admin.html" className="text-amber-400 hover:underline flex items-center gap-1 font-bold">
               <Settings className="w-3.5 h-3.5" /> {t.footer.admin}
             </a>
             <button onClick={() => setActiveTab('home')} className="hover:text-amber-400 transition-colors cursor-pointer">{t.nav.news}</button>
