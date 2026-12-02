@@ -78,10 +78,10 @@
       const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 
       const DEFAULT_SERVERS = [
-        { id: 'srv-eu-1', name: 'EU-West Alpha Prime', status: 'online', version: 'v0.8.4', registeredPlayers: 4250 },
-        { id: 'srv-eu-2', name: 'EU-Central Volcano', status: 'online', version: 'v0.8.4', registeredPlayers: 3120 },
-        { id: 'srv-us-1', name: 'US-East Redwood Wilds', status: 'maintenance', version: 'v0.8.3', registeredPlayers: 2890 },
-        { id: 'srv-as-1', name: 'AS-East Obsidian Peaks', status: 'new', version: 'v0.8.5-beta', registeredPlayers: 1450 },
+        { id: 'srv-eu-1', name: 'EU-West Alpha Prime', status: 'online', version: 'v0.8.4', registeredPlayers: 0 },
+        { id: 'srv-eu-2', name: 'EU-Central Volcano', status: 'online', version: 'v0.8.4', registeredPlayers: 0 },
+        { id: 'srv-us-1', name: 'US-East Redwood Wilds', status: 'maintenance', version: 'v0.8.3', registeredPlayers: 0 },
+        { id: 'srv-as-1', name: 'AS-East Obsidian Peaks', status: 'new', version: 'v0.8.5-beta', registeredPlayers: 0 },
       ];
 
       function showAlert(message, isError = false) {
