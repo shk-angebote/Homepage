@@ -4,7 +4,7 @@ import {
   Flame, Award, Terminal, ChevronRight,
   RefreshCw, Sparkles,
   Menu, X, Volume2, VolumeX, Copy, Check, Heart, ExternalLink,
-  Swords, Globe, Settings
+  Swords, Globe
 } from 'lucide-react';
 import { fetchServerStats, ServerStats } from './services/statsService';
 import { translations } from './i18n/translations';
@@ -39,19 +39,10 @@ export function App() {
   // Gift codes copied state
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
-  // Community links config state in localStorage
-  const [customLinks, setCustomLinks] = useState(() => {
-    const saved = localStorage.getItem('ashvale_custom_links');
-    return saved
-      ? JSON.parse(saved)
-      : {
-          domain: 'https://dinosurvival.dpdns.org',
-          discord: 'https://discord.gg/3CnhCWgtFq',
-          tiktok: 'https://tiktok.com/@ashvaletribes',
-        };
-  });
-  const [editingLinks, setEditingLinks] = useState(false);
-  const [tempLinks, setTempLinks] = useState(customLinks);
+  // Official fixed project links
+  const OFFICIAL_DOMAIN = 'https://dinosurvival.dpdns.org';
+  const OFFICIAL_DISCORD = 'https://discord.gg/3CnhCWgtFq';
+  const OFFICIAL_TIKTOK = 'https://tiktok.com/@ashvaletribes';
 
   // Save language
   useEffect(() => {
@@ -108,24 +99,6 @@ export function App() {
     navigator.clipboard.writeText(code);
     setCopiedCode(code);
     setTimeout(() => setCopiedCode(null), 3000);
-  };
-
-  const handleSaveLinks = (e: React.FormEvent) => {
-    e.preventDefault();
-    setCustomLinks(tempLinks);
-    localStorage.setItem('ashvale_custom_links', JSON.stringify(tempLinks));
-    setEditingLinks(false);
-  };
-
-  const handleResetLinks = () => {
-    const defaults = {
-      domain: 'https://dinosurvival.dpdns.org',
-      discord: 'https://discord.gg/3CnhCWgtFq',
-      tiktok: 'https://tiktok.com/@ashvaletribes',
-    };
-    setTempLinks(defaults);
-    setCustomLinks(defaults);
-    localStorage.removeItem('ashvale_custom_links');
   };
 
   // Dinosaurs data
@@ -381,14 +354,7 @@ export function App() {
                 </select>
               </div>
 
-              <a
-                href="./admin.html"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs font-bold uppercase border border-stone-700 transition-all"
-                title="Admin Control Panel"
-              >
-                <Settings className="w-3.5 h-3.5 text-amber-400" />
-                <span>Admin</span>
-              </a>
+
 
               {/* Mobile Menu Button */}
               <button
@@ -492,13 +458,7 @@ export function App() {
               >
                 {t('navCommunity')}
               </button>
-              <a
-                href="./admin.html"
-                className="text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase text-amber-400 bg-stone-900 border border-stone-800 flex items-center gap-2"
-              >
-                <Settings className="w-4 h-4" />
-                <span>Admin-Zentrale</span>
-              </a>
+
             </div>
           )}
         </header>
@@ -1052,13 +1012,7 @@ export function App() {
                     <RefreshCw className={`w-4 h-4 ${statsLoading ? 'animate-spin' : ''}`} />
                     <span>{t('refreshStats')}</span>
                   </button>
-                  <a
-                    href="./admin.html"
-                    className="inline-flex items-center gap-2 px-5 py-3 bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs uppercase rounded-xl transition-all shadow-lg shadow-amber-500/20"
-                  >
-                    <Settings className="w-4 h-4" />
-                    <span>{t('adminPanelLink')}</span>
-                  </a>
+
                 </div>
               </div>
 
@@ -1115,7 +1069,7 @@ export function App() {
                     </div>
 
                     <a
-                      href={customLinks.discord}
+                      href={OFFICIAL_DISCORD}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2 w-full py-3 bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs uppercase rounded-xl transition-all shadow-lg shadow-amber-500/20 cursor-pointer"
@@ -1205,11 +1159,11 @@ export function App() {
                       Diskutiere mit der Community, suche nach Stammesmitgliedern und erhalte exklusive Alpha-News.
                     </p>
                     <div className="text-xs font-mono text-stone-500 bg-stone-950 p-3 rounded-xl border border-stone-800">
-                      {customLinks.discord}
+                      {OFFICIAL_DISCORD}
                     </div>
                   </div>
                   <a
-                    href={customLinks.discord}
+                    href={OFFICIAL_DISCORD}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-black uppercase text-xs tracking-wider rounded-xl transition-all shadow-lg"
@@ -1232,11 +1186,11 @@ export function App() {
                       Folge unseren Devlogs, Cinematic Teasern und Dino-Zähmungsmomenten auf TikTok.
                     </p>
                     <div className="text-xs font-mono text-stone-500 bg-stone-950 p-3 rounded-xl border border-stone-800">
-                      {customLinks.tiktok}
+                      {OFFICIAL_TIKTOK}
                     </div>
                   </div>
                   <a
-                    href={customLinks.tiktok}
+                    href={OFFICIAL_TIKTOK}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 w-full py-3.5 bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white font-black uppercase text-xs tracking-wider rounded-xl transition-all shadow-lg"
@@ -1247,112 +1201,59 @@ export function App() {
                 </div>
               </div>
 
-              {/* Link Configurator Section */}
+              {/* Read-only Official Project Channels Card */}
               <div className="bg-stone-900/90 border border-stone-800 rounded-3xl p-8 sm:p-10 shadow-2xl space-y-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                      <Settings className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-black uppercase text-white">
-                        Link-Konfigurator
-                      </h2>
-                      <p className="text-stone-400 text-xs">
-                        Passe deine Domain- und Social-Media-Ziele lokal an.
-                      </p>
-                    </div>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                    <Globe className="w-5 h-5" />
                   </div>
-                  {!editingLinks && (
-                    <button
-                      onClick={() => setEditingLinks(true)}
-                      className="px-4 py-2 bg-stone-800 hover:bg-stone-700 text-amber-400 border border-stone-700 rounded-xl text-xs font-bold uppercase transition-all cursor-pointer"
-                    >
-                      Bearbeiten
-                    </button>
-                  )}
+                  <div>
+                    <h2 className="text-xl font-black uppercase text-white">
+                      Offizielle Projekt-Kanäle
+                    </h2>
+                    <p className="text-stone-400 text-xs">
+                      Verifizierte und feste URLs für Ashvale Tribes.
+                    </p>
+                  </div>
                 </div>
 
-                {editingLinks ? (
-                  <form
-                    onSubmit={handleSaveLinks}
-                    className="space-y-4 pt-4 border-t border-stone-800"
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-stone-800">
+                  <a
+                    href={OFFICIAL_DOMAIN}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-stone-950 border border-stone-800 hover:border-amber-500/40 p-4 rounded-2xl transition-all block group"
                   >
-                    <div>
-                      <label className="block text-xs font-bold uppercase text-stone-400 mb-1">
-                        Domain (dinosurvival.dpdns.org)
-                      </label>
-                      <input
-                        type="text"
-                        value={tempLinks.domain}
-                        onChange={(e) => setTempLinks({ ...tempLinks, domain: e.target.value })}
-                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-stone-100 font-mono text-xs focus:outline-none focus:border-amber-500"
-                      />
+                    <div className="text-[10px] uppercase font-bold text-stone-500 mb-1">Offizielle Domain</div>
+                    <div className="text-xs font-mono font-bold text-amber-400 truncate group-hover:underline">
+                      {OFFICIAL_DOMAIN.replace('https://', '')}
                     </div>
-                    <div>
-                      <label className="block text-xs font-bold uppercase text-stone-400 mb-1">
-                        Discord Invite URL
-                      </label>
-                      <input
-                        type="text"
-                        value={tempLinks.discord}
-                        onChange={(e) => setTempLinks({ ...tempLinks, discord: e.target.value })}
-                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-stone-100 font-mono text-xs focus:outline-none focus:border-amber-500"
-                      />
+                  </a>
+
+                  <a
+                    href={OFFICIAL_DISCORD}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-stone-950 border border-stone-800 hover:border-indigo-500/40 p-4 rounded-2xl transition-all block group"
+                  >
+                    <div className="text-[10px] uppercase font-bold text-stone-500 mb-1">Discord Server</div>
+                    <div className="text-xs font-mono font-bold text-indigo-400 truncate group-hover:underline">
+                      {OFFICIAL_DISCORD.replace('https://', '')}
                     </div>
-                    <div>
-                      <label className="block text-xs font-bold uppercase text-stone-400 mb-1">
-                        TikTok Channel URL
-                      </label>
-                      <input
-                        type="text"
-                        value={tempLinks.tiktok}
-                        onChange={(e) => setTempLinks({ ...tempLinks, tiktok: e.target.value })}
-                        className="w-full bg-stone-950 border border-stone-800 rounded-xl px-4 py-3 text-stone-100 font-mono text-xs focus:outline-none focus:border-amber-500"
-                      />
+                  </a>
+
+                  <a
+                    href={OFFICIAL_TIKTOK}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-stone-950 border border-stone-800 hover:border-pink-500/40 p-4 rounded-2xl transition-all block group"
+                  >
+                    <div className="text-[10px] uppercase font-bold text-stone-500 mb-1">TikTok Kanal</div>
+                    <div className="text-xs font-mono font-bold text-pink-400 truncate group-hover:underline">
+                      {OFFICIAL_TIKTOK.replace('https://', '')}
                     </div>
-                    <div className="flex items-center gap-3 pt-2">
-                      <button
-                        type="submit"
-                        className="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs uppercase rounded-xl transition-all shadow-lg cursor-pointer"
-                      >
-                        Speichern
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setTempLinks(customLinks);
-                          setEditingLinks(false);
-                        }}
-                        className="px-6 py-3 bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold text-xs uppercase rounded-xl transition-all cursor-pointer"
-                      >
-                        Abbrechen
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleResetLinks}
-                        className="px-6 py-3 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-bold text-xs uppercase rounded-xl transition-all cursor-pointer ml-auto"
-                      >
-                        Auf Standard zurücksetzen
-                      </button>
-                    </div>
-                  </form>
-                ) : (
-                  <div className="pt-4 border-t border-stone-800 space-y-2 text-xs font-mono text-stone-300">
-                    <div>
-                      <strong className="text-stone-500 uppercase">Domain:</strong>{' '}
-                      {customLinks.domain}
-                    </div>
-                    <div>
-                      <strong className="text-stone-500 uppercase">Discord:</strong>{' '}
-                      {customLinks.discord}
-                    </div>
-                    <div>
-                      <strong className="text-stone-500 uppercase">TikTok:</strong>{' '}
-                      {customLinks.tiktok}
-                    </div>
-                  </div>
-                )}
+                  </a>
+                </div>
               </div>
             </div>
           )}
@@ -1377,9 +1278,7 @@ export function App() {
             <p className="text-stone-400 text-xs font-mono">{t('footerText')}</p>
 
             <div className="flex items-center gap-4 text-xs font-bold uppercase text-stone-400">
-              <a href="./admin.html" className="hover:text-amber-400 transition-colors">
-                Admin Zentrale
-              </a>
+
               <button
                 onClick={() => setActiveTab('support')}
                 className="hover:text-amber-400 transition-colors"
