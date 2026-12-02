@@ -7,6 +7,7 @@ import {
   Shield, Sword, Heart, Volume2, VolumeX, Pause, PlayCircle, Search, Calendar, Filter, Globe2
 } from 'lucide-react';
 import { fetchServerStats, ServerStats } from './services/statsService';
+import { GoFundMeWidget } from './components/GoFundMeWidget';
 import logoImg from './assets/logo.png';
 import heroVideo from './assets/hero.mp4';
 
