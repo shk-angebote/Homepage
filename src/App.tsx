@@ -18,7 +18,7 @@ export function App() {
   });
 
   const [activeTab, setActiveTab] = useState<
-    'overview' | 'feed' | 'bestiary' | 'support' | 'guide' | 'servers' | 'community'
+    'overview' | 'feed' | 'bestiary' | 'support' | 'guide' | 'servers' | 'giftcodes' | 'community'
   >('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -46,7 +46,7 @@ export function App() {
       ? JSON.parse(saved)
       : {
           domain: 'https://dinosurvival.dpdns.org',
-          discord: 'https://discord.gg/ashvaletribes',
+          discord: 'https://discord.gg/3CnhCWgtFq',
           tiktok: 'https://tiktok.com/@ashvaletribes',
         };
   });
@@ -120,7 +120,7 @@ export function App() {
   const handleResetLinks = () => {
     const defaults = {
       domain: 'https://dinosurvival.dpdns.org',
-      discord: 'https://discord.gg/ashvaletribes',
+      discord: 'https://discord.gg/3CnhCWgtFq',
       tiktok: 'https://tiktok.com/@ashvaletribes',
     };
     setTempLinks(defaults);
@@ -137,7 +137,7 @@ export function App() {
       diet: 'Karnivor',
       habitat: 'Dichte Urwälder & Schluchten',
       danger: 'Hoch (Rudel-Taktik)',
-      stats: { speed: 'Sehr Hoch', attack: 'Hoch', hp: 'Mittel', taming: 'Schwer' },
+      stats: { speed: 'Sehr Hoch', attack: 'Hoch', hp: 'Mittel', defense: 'Mittel' },
       desc: 'Intelligente Rudeljäger mit tödlichen Sichelklauen. Perfekt für schnelle Angriffe und Flankenmanöver in den Vulkanschluchten.',
       loot: 'Raptor-Krallen, Urzeit-Leder, Fleisch',
     },
@@ -148,7 +148,7 @@ export function App() {
       diet: 'Karnivor',
       habitat: 'Vulkanhänge & Steppen',
       danger: 'Extrem (Apex)',
-      stats: { speed: 'Hoch', attack: 'Verheerend', hp: 'Sehr Hoch', taming: 'Extrem' },
+      stats: { speed: 'Hoch', attack: 'Verheerend', hp: 'Sehr Hoch', defense: 'Sehr Hoch' },
       desc: 'Der unbestrittene König von Ashvale. Sein gewaltiger Biss zerreißt selbst verstärkte Holzbarrikaden mit Leichtigkeit.',
       loot: 'T-Rex Schädel, Apex-Blut, Dickes Leder',
     },
@@ -159,8 +159,8 @@ export function App() {
       diet: 'Herbivor',
       habitat: 'Flussauen & Farnebenen',
       danger: 'Mittel (Aggressiv bei Schutz)',
-      stats: { speed: 'Mittel', attack: 'Hoch', hp: 'Sehr Hoch', taming: 'Mittel' },
-      desc: 'Hervorragendes Lasttier und mächtiger Verteidiger. Sammelt tonnenweise Beeren und Holz beim Ansturm.',
+      stats: { speed: 'Mittel', attack: 'Hoch', hp: 'Sehr Hoch', defense: 'Extrem' },
+      desc: 'Hervorragendes Lasttier und mächtiger Verteidiger in der urzeitlichen Wildnis. Sammelt tonnenweise Beeren und Holz.',
       loot: 'Hörner, Keratin, Rohfaser',
     },
     {
@@ -170,7 +170,7 @@ export function App() {
       diet: 'Piskivor',
       habitat: 'Klippen & Vulkanspitzen',
       danger: 'Gering',
-      stats: { speed: 'Extrem Hoch', attack: 'Gering', hp: 'Gering', taming: 'Leicht' },
+      stats: { speed: 'Extrem Hoch', attack: 'Gering', hp: 'Gering', defense: 'Gering' },
       desc: 'Die Augen am Himmel. Unverzichtbar für Luftaufklärung, Basiserkundung und den Transport leichter Ressourcen.',
       loot: 'Flügelhaut, Knochen, Rohes Fleisch',
     },
@@ -181,7 +181,7 @@ export function App() {
       diet: 'Omnivor (Fisch-Fokus)',
       habitat: 'Flussdeltas & Vulkansümpfe',
       danger: 'Extrem',
-      stats: { speed: 'Hoch (im Wasser)', attack: 'Verheerend', hp: 'Sehr Hoch', taming: 'Schwer' },
+      stats: { speed: 'Hoch (im Wasser)', attack: 'Verheerend', hp: 'Sehr Hoch', defense: 'Hoch' },
       desc: 'Ein amphibischer Gigant, der im Wasser und an Land gleichermaßen tödlich ist. Erhält Buffs bei Wasserkontakt.',
       loot: 'Spino-Segel, Zähne, Premium Fleisch',
     },
@@ -192,7 +192,7 @@ export function App() {
       diet: 'Herbivor',
       habitat: 'Vulkanischer Fels & Höhlen',
       danger: 'Mittel',
-      stats: { speed: 'Langsam', attack: 'Hoch', hp: 'Sehr Hoch', taming: 'Mittel' },
+      stats: { speed: 'Langsam', attack: 'Hoch', hp: 'Sehr Hoch', defense: 'Extrem' },
       desc: 'Die lebende Festung. Seine Keule zerschmettert Obsidian, Metallerz und Basaltfelsen in Rekordzeit.',
       loot: 'Metallplatten, Obsidian, Keratin',
     },
@@ -203,34 +203,30 @@ export function App() {
     {
       id: 1,
       category: 'devlog',
-      date: '02. Dezember 2026',
-      title: 'Devlog #42: Vulkanausbruch-System & Asche-Stürme',
-      content:
-        'Das neue dynamische Wettersystem bringt unvorhersehbare Vulkanausbrüche. Spieler müssen sich in unterirdische Lavahöhlen zurückziehen oder feuerfeste Basalt-Siedlungen errichten.',
+      date: new Intl.DateTimeFormat(lang, { day: '2-digit', month: 'long', year: 'numeric' }).format(new Date()),
+      title: t('feedItemDevlogTitle'),
+      content: t('feedItemDevlogContent'),
     },
     {
       id: 2,
       category: 'server',
-      date: '28. November 2026',
-      title: 'Server-Maintenance & Update für v0.8.4 Alpha',
-      content:
-        'Alle offiziellen Server wurden auf Patch v0.8.4 aktualisiert und die Live-Zähler der registrierten Stammesführer direkt an die Server-Datenbank angebunden.',
+      date: new Intl.DateTimeFormat(lang, { day: '2-digit', month: 'long', year: 'numeric' }).format(new Date()),
+      title: t('feedItemServerTitle'),
+      content: t('feedItemServerContent'),
     },
     {
       id: 3,
       category: 'event',
-      date: '20. November 2026',
-      title: 'Community Clan-Turnier: Die Schlacht um den Krater',
-      content:
-        'Über 40 Stämme traten am Wochenende gegeneinander an. Gewinner-Stamm "Obsidian Legion" verteidigte ihre Basis über 4 Stunden gegen Sturmwellen.',
+      date: new Intl.DateTimeFormat(lang, { day: '2-digit', month: 'long', year: 'numeric' }).format(new Date()),
+      title: t('feedItemEventTitle'),
+      content: t('feedItemEventContent'),
     },
     {
       id: 4,
       category: 'fix',
-      date: '15. November 2026',
-      title: 'Hotfix v0.8.4.2: Ausdauer-System & Dino-KI',
-      content:
-        'Behoben: Raptor-Sprungangriffe verursachten gelegentlich Desync im Multiplayer. Das Ausdauer-Regenerationssystem beim Klettern wurde ausbalanciert.',
+      date: new Intl.DateTimeFormat(lang, { day: '2-digit', month: 'long', year: 'numeric' }).format(new Date()),
+      title: t('feedItemFixTitle'),
+      content: t('feedItemFixContent'),
     },
   ];
 
@@ -343,6 +339,16 @@ export function App() {
                 }`}
               >
                 {t('navServers')}
+              </button>
+              <button
+                onClick={() => setActiveTab('giftcodes')}
+                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                  activeTab === 'giftcodes'
+                    ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/20'
+                    : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                }`}
+              >
+                {t('navGiftcodes')}
               </button>
               <button
                 onClick={() => setActiveTab('community')}
@@ -466,6 +472,17 @@ export function App() {
               </button>
               <button
                 onClick={() => {
+                  setActiveTab('giftcodes');
+                  setMobileMenuOpen(false);
+                }}
+                className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase ${
+                  activeTab === 'giftcodes' ? 'bg-amber-500 text-stone-950' : 'text-stone-300'
+                }`}
+              >
+                {t('navGiftcodes')}
+              </button>
+              <button
+                onClick={() => {
                   setActiveTab('community');
                   setMobileMenuOpen(false);
                 }}
@@ -555,7 +572,7 @@ export function App() {
                       className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-black uppercase text-xs sm:text-sm tracking-wider rounded-xl transition-all shadow-xl shadow-amber-500/25 hover:scale-105 active:scale-95 cursor-pointer"
                     >
                       <Play className="w-4 h-4 fill-current" />
-                      <span>{t('playAlpha')}</span>
+                      <span>{t('playDevVersion')}</span>
                     </button>
 
                     <button
@@ -596,6 +613,12 @@ export function App() {
                 subtitle={t('supportSubtitle')}
                 ctaText={t('supportCampaign')}
                 badgeText={t('supportBadge')}
+                founderTitle={t('supportRewardFounderTitle')}
+                founderDesc={t('supportRewardFounderDesc')}
+                alphaTitle={t('supportRewardAlphaTitle')}
+                alphaDesc={t('supportRewardAlphaDesc')}
+                skinTitle={t('supportRewardSkinTitle')}
+                skinDesc={t('supportRewardSkinDesc')}
               />
 
               {/* FEATURED FEED & HIGHLIGHTS PREVIEW */}
@@ -818,10 +841,10 @@ export function App() {
                         </div>
                         <div className="bg-stone-950 p-3 rounded-xl border border-stone-800 text-center">
                           <div className="text-[10px] text-stone-500 uppercase font-bold">
-                            Zähmung
+                            {t('bestiaryDefense')}
                           </div>
                           <div className="text-xs font-bold text-blue-400 mt-0.5">
-                            {dino.stats.taming}
+                            {dino.stats.defense}
                           </div>
                         </div>
                       </div>
@@ -851,6 +874,12 @@ export function App() {
                 subtitle={t('supportSubtitle')}
                 ctaText={t('supportCampaign')}
                 badgeText={t('supportBadge')}
+                founderTitle={t('supportRewardFounderTitle')}
+                founderDesc={t('supportRewardFounderDesc')}
+                alphaTitle={t('supportRewardAlphaTitle')}
+                alphaDesc={t('supportRewardAlphaDesc')}
+                skinTitle={t('supportRewardSkinTitle')}
+                skinDesc={t('supportRewardSkinDesc')}
               />
 
               {/* Milestones Section */}
@@ -1039,92 +1068,108 @@ export function App() {
                 </div>
               )}
 
-              {/* Servers Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {servers.map((srv) => (
-                  <div
-                    key={srv.id}
-                    className="bg-stone-900/90 border border-stone-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between space-y-6"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-4">
-                        <span
-                          className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase ${
-                            srv.status === 'online'
-                              ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                              : srv.status === 'maintenance'
-                                ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                                : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-                          }`}
-                        >
-                          {srv.status}
-                        </span>
-                        <span className="text-xs font-mono text-stone-500">{srv.version}</span>
-                      </div>
-                      <h3 className="text-lg font-bold text-white mb-1">{srv.name}</h3>
-                      <div className="text-[11px] font-mono text-stone-500">{srv.id}</div>
-                    </div>
+              {/* Compact Patchnotes Section */}
+              <div className="bg-stone-900/90 border border-stone-800 rounded-2xl p-6 sm:p-8 shadow-xl space-y-4 max-w-xl">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                    <Terminal className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-xl font-black uppercase text-white">
+                    {t('patchnotesTitle')}
+                  </h3>
+                </div>
+                <ul className="space-y-2.5 text-stone-300 text-sm font-medium pl-1">
+                  <li className="flex items-center gap-3">
+                    <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+                    <span>{t('patchnoteItem1')}</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+                    <span>{t('patchnoteItem2')}</span>
+                  </li>
+                </ul>
+              </div>
 
+              {/* Servers Grid - Exactly 1 Server: Dev-Server */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="bg-stone-900/90 border border-stone-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between space-y-6">
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                        Online
+                      </span>
+                      <span className="text-xs font-mono text-stone-500">v1.0.0</span>
+                    </div>
+                    <h3 className="text-lg font-bold text-white mb-1">Dev-Server</h3>
+                    <div className="text-[11px] font-mono text-stone-500">dev-main-01</div>
+                  </div>
+
+                  <div className="space-y-4">
                     <div className="pt-4 border-t border-stone-800 flex items-center justify-between">
                       <span className="text-xs text-stone-400 font-bold uppercase">
                         {t('registeredPlayersLabel')}
                       </span>
                       <span className="text-lg font-black text-amber-400 font-mono">
-                        {new Intl.NumberFormat(lang).format(srv.registeredPlayers)}
+                        {displayedTotalPlayers}
                       </span>
                     </div>
+
+                    <a
+                      href={customLinks.discord}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 w-full py-3 bg-amber-500 hover:bg-amber-400 text-stone-950 font-black text-xs uppercase rounded-xl transition-all shadow-lg shadow-amber-500/20 cursor-pointer"
+                    >
+                      <span>{t('requestAccess')}</span>
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
                   </div>
-                ))}
+                </div>
               </div>
 
-              {/* Gift Codes Section */}
-              <div className="bg-stone-900/90 border border-stone-800 rounded-3xl p-8 sm:p-10 shadow-2xl space-y-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
-                    <Sparkles className="w-5 h-5" />
+            </div>
+          )}
+
+          {activeTab === 'giftcodes' && (
+            <div className="py-16 px-6 lg:px-16 max-w-5xl mx-auto space-y-10">
+              <div className="max-w-3xl">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/10 border border-amber-500/30 text-amber-400 mb-3">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>{t('giftcodesTabTitle')}</span>
+                </div>
+                <h1 className="text-4xl sm:text-5xl font-black uppercase tracking-tight text-white mb-4">
+                  {t('giftcodesTabTitle')}
+                </h1>
+              </div>
+
+              {/* Volcanic Dark Survival Info Card */}
+              <div className="bg-stone-900/90 border border-amber-500/30 rounded-3xl p-8 sm:p-10 shadow-2xl relative overflow-hidden space-y-6">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+                
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/40 flex items-center justify-center shrink-0 text-amber-400">
+                    <Sparkles className="w-6 h-6 animate-pulse" />
                   </div>
-                  <div>
-                    <h2 className="text-2xl font-black uppercase text-white">
-                      {t('giftCodesTitle')}
+                  <div className="space-y-3">
+                    <h2 className="text-2xl font-black uppercase text-white tracking-wide">
+                      {t('giftcodesTabTitle')}
                     </h2>
-                    <p className="text-stone-400 text-xs sm:text-sm">{t('giftCodesDesc')}</p>
+                    <p className="text-stone-300 text-base leading-relaxed">
+                      {t('giftcodesNotice')}
+                    </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {[
-                    { code: 'ASHVALE-VOLCANO-84', desc: '1.000 Obsidian & 5x Fleisch' },
-                    { code: 'TRIBE-ALPHA-SURVIVE', desc: 'Exklusiver Stammes-Schild Skin' },
-                    { code: 'GLUM-BASALT-2026', desc: '2x Wachstums-Boost Potion' },
-                  ].map((item, idx) => (
-                    <div
-                      key={idx}
-                      className="bg-stone-950 border border-stone-800 rounded-2xl p-5 flex flex-col justify-between space-y-4"
-                    >
-                      <div>
-                        <div className="font-mono font-black text-amber-400 text-lg tracking-wider mb-1">
-                          {item.code}
-                        </div>
-                        <div className="text-xs text-stone-400">{item.desc}</div>
-                      </div>
-                      <button
-                        onClick={() => handleCopyCode(item.code)}
-                        className="inline-flex items-center justify-center gap-2 w-full py-2.5 bg-stone-900 hover:bg-stone-800 text-stone-200 border border-stone-700 font-bold text-xs uppercase rounded-xl transition-all cursor-pointer"
-                      >
-                        {copiedCode === item.code ? (
-                          <>
-                            <Check className="w-4 h-4 text-emerald-400" />
-                            <span className="text-emerald-400">Kopiert!</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-4 h-4 text-amber-400" />
-                            <span>{t('copyCode')}</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  ))}
+                <div className="pt-4 border-t border-stone-800 flex flex-wrap items-center justify-between gap-4">
+                  <div className="text-xs font-mono text-stone-400">
+                    Ashvale Tribes — Closed Dev Alpha v1.0
+                  </div>
+                  <button
+                    onClick={() => setActiveTab('community')}
+                    className="px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-stone-950 font-black text-xs uppercase rounded-xl transition-all shadow-lg cursor-pointer"
+                  >
+                    {t('navCommunity')}
+                  </button>
                 </div>
               </div>
             </div>

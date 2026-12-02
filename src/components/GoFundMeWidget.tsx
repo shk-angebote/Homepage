@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Heart, Flame, Sparkles, ExternalLink, Award, ShieldCheck } from 'lucide-react';
+import { Heart, Flame, Sparkles, ExternalLink, ShieldCheck } from 'lucide-react';
 
 interface GoFundMeWidgetProps {
   lang?: string;
@@ -7,6 +7,12 @@ interface GoFundMeWidgetProps {
   subtitle: string;
   ctaText: string;
   badgeText: string;
+  founderTitle: string;
+  founderDesc: string;
+  alphaTitle: string;
+  alphaDesc: string;
+  skinTitle: string;
+  skinDesc: string;
 }
 
 export const GoFundMeWidget: React.FC<GoFundMeWidgetProps> = ({
@@ -14,14 +20,18 @@ export const GoFundMeWidget: React.FC<GoFundMeWidgetProps> = ({
   subtitle,
   ctaText,
   badgeText,
+  founderTitle,
+  founderDesc,
+  alphaTitle,
+  alphaDesc,
+  skinTitle,
+  skinDesc,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const campaignUrl = "https://www.gofundme.com/f/hilf-mit-unser-indiegame-zum-leben-zu-erwecken?attribution_id=sl%3A28125b44-8a8b-4ef0-abaf-770034fbcd36";
   const embedDataUrl = "https://www.gofundme.com/f/hilf-mit-unser-indiegame-zum-leben-zu-erwecken/widget/large?attribution_id=sl%3A28125b44-8a8b-4ef0-abaf-770034fbcd36";
 
   useEffect(() => {
-    // Re-inject the GoFundMe embed script whenever this component mounts
-    // so GoFundMe processes newly rendered .gfm-embed elements across React tab switches.
     const scriptId = 'gfm-embed-script';
     const oldScript = document.getElementById(scriptId);
     if (oldScript) {
@@ -35,7 +45,6 @@ export const GoFundMeWidget: React.FC<GoFundMeWidgetProps> = ({
     document.body.appendChild(script);
 
     return () => {
-      // Clean up script on unmount
       const s = document.getElementById(scriptId);
       if (s) {
         s.remove();
@@ -71,24 +80,24 @@ export const GoFundMeWidget: React.FC<GoFundMeWidgetProps> = ({
               <div className="p-4 rounded-xl bg-stone-950/80 border border-stone-800 flex items-start gap-3">
                 <Flame className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-xs font-bold uppercase text-white">Founder Titel</h4>
-                  <p className="text-[11px] text-stone-400 mt-0.5">Exklusiver Discord & Ingame Rang</p>
+                  <h4 className="text-xs font-bold uppercase text-white">{founderTitle}</h4>
+                  <p className="text-[11px] text-stone-400 mt-0.5">{founderDesc}</p>
                 </div>
               </div>
 
               <div className="p-4 rounded-xl bg-stone-950/80 border border-stone-800 flex items-start gap-3">
                 <Sparkles className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-xs font-bold uppercase text-white">Alpha Playtest</h4>
-                  <p className="text-[11px] text-stone-400 mt-0.5">Direkter Vorabzugang zu Updates</p>
+                  <h4 className="text-xs font-bold uppercase text-white">{alphaTitle}</h4>
+                  <p className="text-[11px] text-stone-400 mt-0.5">{alphaDesc}</p>
                 </div>
               </div>
 
               <div className="p-4 rounded-xl bg-stone-950/80 border border-stone-800 flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-xs font-bold uppercase text-white">Ingame Monument</h4>
-                  <p className="text-[11px] text-stone-400 mt-0.5">Verewigung in der Urzeit-Welt</p>
+                  <h4 className="text-xs font-bold uppercase text-white">{skinTitle}</h4>
+                  <p className="text-[11px] text-stone-400 mt-0.5">{skinDesc}</p>
                 </div>
               </div>
             </div>
