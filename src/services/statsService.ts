@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getFirestore, collection, getDocs, doc, updateDoc, setDoc } from 'firebase/firestore';
+import { getFirestore, collection, getDocs, doc, updateDoc } from 'firebase/firestore';
 import firebaseConfig from '@/firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
@@ -15,18 +15,11 @@ export interface ServerStats {
 
 export type GameServer = ServerStats;
 
-const DEFAULT_SERVERS: ServerStats[] = [
-  { id: 'srv-eu-1', name: 'EU-West Alpha Prime', status: 'online', version: 'v0.8.4', registeredPlayers: 4250 },
-  { id: 'srv-eu-2', name: 'EU-Central Volcano', status: 'online', version: 'v0.8.4', registeredPlayers: 3120 },
-  { id: 'srv-us-1', name: 'US-East Redwood Wilds', status: 'maintenance', version: 'v0.8.3', registeredPlayers: 2890 },
-  { id: 'srv-as-1', name: 'AS-East Obsidian Peaks', status: 'new', version: 'v0.8.5-beta', registeredPlayers: 1450 },
-];
-
 /**
  * Fetches server stats once using getDocs (No onSnapshot, Quota protected).
- * Seeds default servers if collection is empty.
+ * Strictly queries Firestore 'servers' collection. If empty or missing, returns 0 and empty array.
  */
-export async function fetchServerStats(): Promise<{ servers: ServerStats[]; totalPlayers: number }> {
+export async function fetchServerStats(): Promise<{ servers: ServerStats[]; totalPlayers: number; error?: string }> {
   try {
     const serversRef = collection(db, 'servers');
     const snapshot = await getDocs(serversRef);
@@ -34,30 +27,30 @@ export async function fetchServerStats(): Promise<{ servers: ServerStats[]; tota
     let servers: ServerStats[] = [];
 
     if (snapshot.empty) {
-      // Seed default servers to Firestore for immediate out-of-the-box working experience
-      for (const srv of DEFAULT_SERVERS) {
-        await setDoc(doc(db, 'servers', srv.id), srv);
-      }
-      servers = DEFAULT_SERVERS;
+      servers = [];
     } else {
       servers = snapshot.docs.map((docSnap) => {
         const data = docSnap.data();
+        const rp = typeof data.registeredPlayers === 'number' ? data.registeredPlayers : 0;
         return {
           id: docSnap.id,
           name: data.name || docSnap.id,
           status: data.status || 'online',
           version: data.version || 'v0.8.4',
-          registeredPlayers: typeof data.registeredPlayers === 'number' ? data.registeredPlayers : 0,
+          registeredPlayers: rp,
         };
       });
     }
 
-    const totalPlayers = servers.reduce((acc, srv) => acc + (srv.registeredPlayers || 0), 0);
+    const totalPlayers = servers.reduce((acc, srv) => acc + (typeof srv.registeredPlayers === 'number' ? srv.registeredPlayers : 0), 0);
     return { servers, totalPlayers };
-  } catch (error) {
-    console.warn('Firestore fetch failed, falling back to local defaults:', error);
-    const totalPlayers = DEFAULT_SERVERS.reduce((acc, srv) => acc + srv.registeredPlayers, 0);
-    return { servers: DEFAULT_SERVERS, totalPlayers };
+  } catch (error: any) {
+    console.error('Firestore fetch failed:', error);
+    return { 
+      servers: [], 
+      totalPlayers: 0, 
+      error: 'Live-Daten momentan nicht verfügbar' 
+    };
   }
 }
 

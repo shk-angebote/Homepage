@@ -60,10 +60,15 @@ export function App() {
     setStatsError(null);
     try {
       const data = await fetchServerStats();
-      setServers(data.servers);
-      setTotalPlayers(data.totalPlayers);
+      setServers(data.servers || []);
+      setTotalPlayers(data.totalPlayers || 0);
+      if (data.error) {
+        setStatsError(data.error);
+      }
     } catch (err: any) {
-      setStatsError(err.message || 'Fehler beim Laden');
+      setStatsError(err.message || 'Live-Daten momentan nicht verfügbar');
+      setServers([]);
+      setTotalPlayers(0);
     } finally {
       setStatsLoading(false);
     }
@@ -483,13 +488,18 @@ export function App() {
                       <Users className="w-5 h-5 text-amber-400 animate-pulse" />
                       <div className="text-left">
                         <div className="text-xl sm:text-2xl font-black text-amber-400 font-mono tracking-wider">
-                          {new Intl.NumberFormat(lang).format(totalPlayers)}
+                          {statsLoading ? '...' : (statsError ? '0' : new Intl.NumberFormat(lang).format(totalPlayers))}
                         </div>
                         <div className="text-[10px] sm:text-xs text-stone-400 uppercase font-bold tracking-wider">
                           {t('serverPlayersTotal')}
                         </div>
                       </div>
                     </div>
+                    {statsError && (
+                      <span className="text-[11px] text-amber-500/80 mt-2 font-mono">
+                        ({statsError})
+                      </span>
+                    )}
                   </div>
                 </div>
               </section>
