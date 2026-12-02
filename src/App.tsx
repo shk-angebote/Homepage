@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  ShieldAlert, Compass, BookOpen, Users, Play, Download, 
-  Flame, Skull, Award, Terminal, ChevronRight, CheckCircle2, 
-  MapPin, CloudRain, Zap, RefreshCw, Sparkles, AlertTriangle, 
-  Menu, X, Volume2, VolumeX, Copy, Check, Heart, ExternalLink, 
-  Layers, Swords, Globe, Settings, Box
+import {
+  Compass, BookOpen, Users, Play,
+  Flame, Award, Terminal, ChevronRight,
+  RefreshCw, Sparkles,
+  Menu, X, Volume2, VolumeX, Copy, Check, Heart, ExternalLink,
+  Swords, Globe, Settings
 } from 'lucide-react';
-import { fetchServerStats, ServerStats, updateServerPlayers } from './services/statsService';
+import { fetchServerStats, ServerStats } from './services/statsService';
 import { translations } from './i18n/translations';
 import { GoFundMeWidget } from './components/GoFundMeWidget';
 import { Dino3DViewer } from './components/Dino3DViewer';
@@ -17,7 +17,9 @@ export function App() {
     return localStorage.getItem('ashvale_lang') || 'de';
   });
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'feed' | 'bestiary' | 'support' | 'guide' | 'servers' | 'community'>('overview');
+  const [activeTab, setActiveTab] = useState<
+    'overview' | 'feed' | 'bestiary' | 'support' | 'guide' | 'servers' | 'community'
+  >('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Hero video state
@@ -25,10 +27,10 @@ export function App() {
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
 
-  // Server stats state
+  // Server stats state (strictly driven by Firestore via statsService)
   const [servers, setServers] = useState<ServerStats[]>([]);
-  const [totalPlayers, setTotalPlayers] = useState<number>(11710);
-  const [statsLoading, setStatsLoading] = useState(false);
+  const [totalPlayers, setTotalPlayers] = useState<number | null>(null);
+  const [statsLoading, setStatsLoading] = useState(true);
   const [statsError, setStatsError] = useState<string | null>(null);
 
   // Feed category filter
@@ -40,11 +42,13 @@ export function App() {
   // Community links config state in localStorage
   const [customLinks, setCustomLinks] = useState(() => {
     const saved = localStorage.getItem('ashvale_custom_links');
-    return saved ? JSON.parse(saved) : {
-      domain: 'https://dinosurvival.dpdns.org',
-      discord: 'https://discord.gg/ashvaletribes',
-      tiktok: 'https://tiktok.com/@ashvaletribes'
-    };
+    return saved
+      ? JSON.parse(saved)
+      : {
+          domain: 'https://dinosurvival.dpdns.org',
+          discord: 'https://discord.gg/ashvaletribes',
+          tiktok: 'https://tiktok.com/@ashvaletribes',
+        };
   });
   const [editingLinks, setEditingLinks] = useState(false);
   const [tempLinks, setTempLinks] = useState(customLinks);
@@ -54,19 +58,19 @@ export function App() {
     localStorage.setItem('ashvale_lang', lang);
   }, [lang]);
 
-  // Load server stats on mount
+  // Load server stats on mount and on manual refresh
   const loadStats = async () => {
     setStatsLoading(true);
     setStatsError(null);
     try {
       const data = await fetchServerStats();
       setServers(data.servers || []);
-      setTotalPlayers(data.totalPlayers || 0);
+      setTotalPlayers(typeof data.totalPlayers === 'number' ? data.totalPlayers : 0);
       if (data.error) {
         setStatsError(data.error);
       }
     } catch (err: any) {
-      setStatsError(err.message || 'Live-Daten momentan nicht verfügbar');
+      setStatsError(err?.message || 'Live-Daten momentan nicht verfügbar');
       setServers([]);
       setTotalPlayers(0);
     } finally {
@@ -117,7 +121,7 @@ export function App() {
     const defaults = {
       domain: 'https://dinosurvival.dpdns.org',
       discord: 'https://discord.gg/ashvaletribes',
-      tiktok: 'https://tiktok.com/@ashvaletribes'
+      tiktok: 'https://tiktok.com/@ashvaletribes',
     };
     setTempLinks(defaults);
     setCustomLinks(defaults);
@@ -135,7 +139,7 @@ export function App() {
       danger: 'Hoch (Rudel-Taktik)',
       stats: { speed: 'Sehr Hoch', attack: 'Hoch', hp: 'Mittel', taming: 'Schwer' },
       desc: 'Intelligente Rudeljäger mit tödlichen Sichelklauen. Perfekt für schnelle Angriffe und Flankenmanöver in den Vulkanschluchten.',
-      loot: 'Raptor-Krallen, Urzeit-Leder, Fleisch'
+      loot: 'Raptor-Krallen, Urzeit-Leder, Fleisch',
     },
     {
       id: 'trex',
@@ -146,7 +150,7 @@ export function App() {
       danger: 'Extrem (Apex)',
       stats: { speed: 'Hoch', attack: 'Verheerend', hp: 'Sehr Hoch', taming: 'Extrem' },
       desc: 'Der unbestrittene König von Ashvale. Sein gewaltiger Biss zerreißt selbst verstärkte Holzbarrikaden mit Leichtigkeit.',
-      loot: 'T-Rex Schädel, Apex-Blut, Dickes Leder'
+      loot: 'T-Rex Schädel, Apex-Blut, Dickes Leder',
     },
     {
       id: 'triceratops',
@@ -157,7 +161,7 @@ export function App() {
       danger: 'Mittel (Aggressiv bei Schutz)',
       stats: { speed: 'Mittel', attack: 'Hoch', hp: 'Sehr Hoch', taming: 'Mittel' },
       desc: 'Hervorragendes Lasttier und mächtiger Verteidiger. Sammelt tonnenweise Beeren und Holz beim Ansturm.',
-      loot: 'Hörner, Keratin, Rohfaser'
+      loot: 'Hörner, Keratin, Rohfaser',
     },
     {
       id: 'pterosaur',
@@ -168,7 +172,7 @@ export function App() {
       danger: 'Gering',
       stats: { speed: 'Extrem Hoch', attack: 'Gering', hp: 'Gering', taming: 'Leicht' },
       desc: 'Die Augen am Himmel. Unverzichtbar für Luftaufklärung, Basiserkundung und den Transport leichter Ressourcen.',
-      loot: 'Flügelhaut, Knochen, Rohes Fleisch'
+      loot: 'Flügelhaut, Knochen, Rohes Fleisch',
     },
     {
       id: 'spinosaurus',
@@ -179,7 +183,7 @@ export function App() {
       danger: 'Extrem',
       stats: { speed: 'Hoch (im Wasser)', attack: 'Verheerend', hp: 'Sehr Hoch', taming: 'Schwer' },
       desc: 'Ein amphibischer Gigant, der im Wasser und an Land gleichermaßen tödlich ist. Erhält Buffs bei Wasserkontakt.',
-      loot: 'Spino-Segel, Zähne, Premium Fleisch'
+      loot: 'Spino-Segel, Zähne, Premium Fleisch',
     },
     {
       id: 'ankylosaurus',
@@ -190,8 +194,8 @@ export function App() {
       danger: 'Mittel',
       stats: { speed: 'Langsam', attack: 'Hoch', hp: 'Sehr Hoch', taming: 'Mittel' },
       desc: 'Die lebende Festung. Seine Keule zerschmettert Obsidian, Metallerz und Basaltfelsen in Rekordzeit.',
-      loot: 'Metallplatten, Obsidian, Keratin'
-    }
+      loot: 'Metallplatten, Obsidian, Keratin',
+    },
   ];
 
   // Feed items
@@ -201,39 +205,50 @@ export function App() {
       category: 'devlog',
       date: '02. Dezember 2026',
       title: 'Devlog #42: Vulkanausbruch-System & Asche-Stürme',
-      content: 'Das neue dynamische Wettersystem bringt unvorhersehbare Vulkanausbrüche. Spieler müssen sich in unterirdische Lavahöhlen zurückziehen oder feuerfeste Basalt-Siedlungen errichten.'
+      content:
+        'Das neue dynamische Wettersystem bringt unvorhersehbare Vulkanausbrüche. Spieler müssen sich in unterirdische Lavahöhlen zurückziehen oder feuerfeste Basalt-Siedlungen errichten.',
     },
     {
       id: 2,
       category: 'server',
       date: '28. November 2026',
-      title: 'Server-Maintenance & Wipe für v0.8.4 Alpha',
-      content: 'Alle offiziellen Server (EU-West, EU-Central, US-East) wurden auf Patch v0.8.4 aktualisiert. Die Registrierungszahlen neuer Stammesführer haben die 11.000er Marke geknackt!'
+      title: 'Server-Maintenance & Update für v0.8.4 Alpha',
+      content:
+        'Alle offiziellen Server wurden auf Patch v0.8.4 aktualisiert und die Live-Zähler der registrierten Stammesführer direkt an die Server-Datenbank angebunden.',
     },
     {
       id: 3,
       category: 'event',
       date: '20. November 2026',
       title: 'Community Clan-Turnier: Die Schlacht um den Krater',
-      content: 'Über 40 Stämme traten am Wochenende gegeneinander an. Gewinner-Stamm "Obsidian Legion" verteidigte ihre Basis über 4 Stunden gegen an Sturmwellen.'
+      content:
+        'Über 40 Stämme traten am Wochenende gegeneinander an. Gewinner-Stamm "Obsidian Legion" verteidigte ihre Basis über 4 Stunden gegen Sturmwellen.',
     },
     {
       id: 4,
       category: 'fix',
       date: '15. November 2026',
       title: 'Hotfix v0.8.4.2: Ausdauer-System & Dino-KI',
-      content: 'Behoben: Raptor-Sprungangriffe verursachten gelegentlich Desync im Multiplayer. Das Ausdauer-Regenerationssystem beim Klettern wurde ausbalanciert.'
-    }
+      content:
+        'Behoben: Raptor-Sprungangriffe verursachten gelegentlich Desync im Multiplayer. Das Ausdauer-Regenerationssystem beim Klettern wurde ausbalanciert.',
+    },
   ];
 
-  const filteredFeed = feedCategory === 'all' 
-    ? feedItems 
-    : feedItems.filter(item => item.category === feedCategory);
+  const filteredFeed =
+    feedCategory === 'all'
+      ? feedItems
+      : feedItems.filter((item) => item.category === feedCategory);
+
+  const displayedTotalPlayers =
+    statsLoading || totalPlayers === null
+      ? '...'
+      : statsError
+        ? '0'
+        : new Intl.NumberFormat(lang).format(totalPlayers);
 
   return (
     <ErrorBoundary fallbackTitle="Ashvale Tribes — System-Fehler">
       <div className="min-h-screen bg-stone-950 text-stone-100 font-sans selection:bg-amber-500 selection:text-stone-950 relative overflow-x-hidden">
-        
         {/* Background Volcanic Glow Gradients */}
         <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-amber-600/10 rounded-full blur-[140px] pointer-events-none" />
         <div className="absolute top-1/3 right-10 w-[500px] h-[500px] bg-orange-700/10 rounded-full blur-[140px] pointer-events-none" />
@@ -241,16 +256,17 @@ export function App() {
         {/* HEADER / NAVBAR */}
         <header className="sticky top-0 z-50 bg-stone-900/90 backdrop-blur-md border-b border-stone-800/80 px-4 sm:px-8 py-3.5 transition-all">
           <div className="max-w-7xl mx-auto flex items-center justify-between">
-            
             {/* Logo & Brand */}
-            <div className="flex items-center gap-3 cursor-pointer" onClick={() => setActiveTab('overview')}>
+            <div
+              className="flex items-center gap-3 cursor-pointer"
+              onClick={() => setActiveTab('overview')}
+            >
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 p-0.5 shadow-lg shadow-amber-500/20 flex items-center justify-center overflow-hidden border border-amber-400/30">
-                <img 
-                  src="./assets/logo.png" 
-                  alt="Ashvale Tribes Logo" 
+                <img
+                  src="./assets/logo.png"
+                  alt="Ashvale Tribes Logo"
                   className="w-full h-full object-cover rounded-xl"
-                  onError={(e)=>{
-                    // Fallback to inline icon if logo.png fails to load
+                  onError={(e) => {
                     (e.currentTarget as HTMLElement).style.display = 'none';
                   }}
                 />
@@ -267,46 +283,74 @@ export function App() {
 
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
-              <button 
+              <button
                 onClick={() => setActiveTab('overview')}
-                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${activeTab === 'overview' ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/20' : 'text-stone-300 hover:bg-stone-800 hover:text-white'}`}
+                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                  activeTab === 'overview'
+                    ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/20'
+                    : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                }`}
               >
                 {t('navOverview')}
               </button>
-              <button 
+              <button
                 onClick={() => setActiveTab('feed')}
-                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${activeTab === 'feed' ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/20' : 'text-stone-300 hover:bg-stone-800 hover:text-white'}`}
+                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                  activeTab === 'feed'
+                    ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/20'
+                    : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                }`}
               >
                 {t('navFeed')}
               </button>
-              <button 
+              <button
                 onClick={() => setActiveTab('bestiary')}
-                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${activeTab === 'bestiary' ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/20' : 'text-stone-300 hover:bg-stone-800 hover:text-white'}`}
+                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                  activeTab === 'bestiary'
+                    ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/20'
+                    : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                }`}
               >
                 {t('navBestiary')}
               </button>
-              <button 
+              <button
                 onClick={() => setActiveTab('support')}
-                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 ${activeTab === 'support' ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/20' : 'text-amber-400 hover:bg-amber-500/10 border border-amber-500/30'}`}
+                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+                  activeTab === 'support'
+                    ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/20'
+                    : 'text-amber-400 hover:bg-amber-500/10 border border-amber-500/30'
+                }`}
               >
                 <Heart className="w-3.5 h-3.5 fill-current" />
                 <span>{t('navSupport')}</span>
               </button>
-              <button 
+              <button
                 onClick={() => setActiveTab('guide')}
-                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${activeTab === 'guide' ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/20' : 'text-stone-300 hover:bg-stone-800 hover:text-white'}`}
+                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                  activeTab === 'guide'
+                    ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/20'
+                    : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                }`}
               >
                 {t('navGuide')}
               </button>
-              <button 
+              <button
                 onClick={() => setActiveTab('servers')}
-                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${activeTab === 'servers' ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/20' : 'text-stone-300 hover:bg-stone-800 hover:text-white'}`}
+                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                  activeTab === 'servers'
+                    ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/20'
+                    : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                }`}
               >
                 {t('navServers')}
               </button>
-              <button 
+              <button
                 onClick={() => setActiveTab('community')}
-                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${activeTab === 'community' ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/20' : 'text-stone-300 hover:bg-stone-800 hover:text-white'}`}
+                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                  activeTab === 'community'
+                    ? 'bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/20'
+                    : 'text-stone-300 hover:bg-stone-800 hover:text-white'
+                }`}
               >
                 {t('navCommunity')}
               </button>
@@ -341,7 +385,7 @@ export function App() {
               </a>
 
               {/* Mobile Menu Button */}
-              <button 
+              <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="lg:hidden p-2 rounded-xl bg-stone-800 text-stone-300 hover:text-white"
               >
@@ -353,50 +397,85 @@ export function App() {
           {/* Mobile Dropdown Menu */}
           {mobileMenuOpen && (
             <div className="lg:hidden mt-4 pt-4 border-t border-stone-800 flex flex-col gap-2 pb-2">
-              <button 
-                onClick={() => { setActiveTab('overview'); setMobileMenuOpen(false); }}
-                className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase ${activeTab === 'overview' ? 'bg-amber-500 text-stone-950' : 'text-stone-300'}`}
+              <button
+                onClick={() => {
+                  setActiveTab('overview');
+                  setMobileMenuOpen(false);
+                }}
+                className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase ${
+                  activeTab === 'overview' ? 'bg-amber-500 text-stone-950' : 'text-stone-300'
+                }`}
               >
                 {t('navOverview')}
               </button>
-              <button 
-                onClick={() => { setActiveTab('feed'); setMobileMenuOpen(false); }}
-                className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase ${activeTab === 'feed' ? 'bg-amber-500 text-stone-950' : 'text-stone-300'}`}
+              <button
+                onClick={() => {
+                  setActiveTab('feed');
+                  setMobileMenuOpen(false);
+                }}
+                className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase ${
+                  activeTab === 'feed' ? 'bg-amber-500 text-stone-950' : 'text-stone-300'
+                }`}
               >
                 {t('navFeed')}
               </button>
-              <button 
-                onClick={() => { setActiveTab('bestiary'); setMobileMenuOpen(false); }}
-                className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase ${activeTab === 'bestiary' ? 'bg-amber-500 text-stone-950' : 'text-stone-300'}`}
+              <button
+                onClick={() => {
+                  setActiveTab('bestiary');
+                  setMobileMenuOpen(false);
+                }}
+                className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase ${
+                  activeTab === 'bestiary' ? 'bg-amber-500 text-stone-950' : 'text-stone-300'
+                }`}
               >
                 {t('navBestiary')}
               </button>
-              <button 
-                onClick={() => { setActiveTab('support'); setMobileMenuOpen(false); }}
-                className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase flex items-center gap-2 ${activeTab === 'support' ? 'bg-amber-500 text-stone-950' : 'text-amber-400'}`}
+              <button
+                onClick={() => {
+                  setActiveTab('support');
+                  setMobileMenuOpen(false);
+                }}
+                className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase flex items-center gap-2 ${
+                  activeTab === 'support' ? 'bg-amber-500 text-stone-950' : 'text-amber-400'
+                }`}
               >
                 <Heart className="w-4 h-4 fill-current" />
                 <span>{t('navSupport')}</span>
               </button>
-              <button 
-                onClick={() => { setActiveTab('guide'); setMobileMenuOpen(false); }}
-                className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase ${activeTab === 'guide' ? 'bg-amber-500 text-stone-950' : 'text-stone-300'}`}
+              <button
+                onClick={() => {
+                  setActiveTab('guide');
+                  setMobileMenuOpen(false);
+                }}
+                className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase ${
+                  activeTab === 'guide' ? 'bg-amber-500 text-stone-950' : 'text-stone-300'
+                }`}
               >
                 {t('navGuide')}
               </button>
-              <button 
-                onClick={() => { setActiveTab('servers'); setMobileMenuOpen(false); }}
-                className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase ${activeTab === 'servers' ? 'bg-amber-500 text-stone-950' : 'text-stone-300'}`}
+              <button
+                onClick={() => {
+                  setActiveTab('servers');
+                  setMobileMenuOpen(false);
+                }}
+                className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase ${
+                  activeTab === 'servers' ? 'bg-amber-500 text-stone-950' : 'text-stone-300'
+                }`}
               >
                 {t('navServers')}
               </button>
-              <button 
-                onClick={() => { setActiveTab('community'); setMobileMenuOpen(false); }}
-                className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase ${activeTab === 'community' ? 'bg-amber-500 text-stone-950' : 'text-stone-300'}`}
+              <button
+                onClick={() => {
+                  setActiveTab('community');
+                  setMobileMenuOpen(false);
+                }}
+                className={`text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase ${
+                  activeTab === 'community' ? 'bg-amber-500 text-stone-950' : 'text-stone-300'
+                }`}
               >
                 {t('navCommunity')}
               </button>
-              <a 
+              <a
                 href="./admin.html"
                 className="text-left px-4 py-2.5 rounded-xl text-xs font-bold uppercase text-amber-400 bg-stone-900 border border-stone-800 flex items-center gap-2"
               >
@@ -424,9 +503,7 @@ export function App() {
                     className="w-full h-full object-cover opacity-60 scale-105"
                   >
                     <source src="./assets/hero.mp4" type="video/mp4" />
-                    {/* Fallback image if video is missing */}
                   </video>
-                  {/* Heavy dark gradient vignette */}
                   <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/70 to-stone-950/40" />
                   <div className="absolute inset-0 bg-stone-950/30 backdrop-blur-[1px]" />
                 </div>
@@ -438,14 +515,22 @@ export function App() {
                     className="p-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 transition-colors"
                     title={isPlaying ? 'Pause' : 'Play'}
                   >
-                    {isPlaying ? <span className="text-xs font-bold uppercase">Pause</span> : <Play className="w-3.5 h-3.5 fill-current" />}
+                    {isPlaying ? (
+                      <span className="text-xs font-bold uppercase">Pause</span>
+                    ) : (
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                    )}
                   </button>
                   <button
                     onClick={toggleVideoMute}
                     className="p-2 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 transition-colors"
                     title={isMuted ? 'Ton an' : 'Ton aus'}
                   >
-                    {isMuted ? <VolumeX className="w-4 h-4 text-stone-400" /> : <Volume2 className="w-4 h-4 text-amber-400" />}
+                    {isMuted ? (
+                      <VolumeX className="w-4 h-4 text-stone-400" />
+                    ) : (
+                      <Volume2 className="w-4 h-4 text-amber-400" />
+                    )}
                   </button>
                 </div>
 
@@ -488,7 +573,7 @@ export function App() {
                       <Users className="w-5 h-5 text-amber-400 animate-pulse" />
                       <div className="text-left">
                         <div className="text-xl sm:text-2xl font-black text-amber-400 font-mono tracking-wider">
-                          {statsLoading ? '...' : (statsError ? '0' : new Intl.NumberFormat(lang).format(totalPlayers))}
+                          {displayedTotalPlayers}
                         </div>
                         <div className="text-[10px] sm:text-xs text-stone-400 uppercase font-bold tracking-wider">
                           {t('serverPlayersTotal')}
@@ -536,7 +621,10 @@ export function App() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {feedItems.slice(0, 2).map((item) => (
-                    <div key={item.id} className="bg-stone-900/90 border border-stone-800 rounded-2xl p-6 sm:p-8 hover:border-amber-500/40 transition-all shadow-xl group">
+                    <div
+                      key={item.id}
+                      className="bg-stone-900/90 border border-stone-800 rounded-2xl p-6 sm:p-8 hover:border-amber-500/40 transition-all shadow-xl group"
+                    >
                       <div className="flex items-center justify-between mb-4">
                         <span className="px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/10 text-amber-400 border border-amber-500/20">
                           {item.category}
@@ -582,31 +670,51 @@ export function App() {
               <div className="flex flex-wrap items-center gap-2 pt-2">
                 <button
                   onClick={() => setFeedCategory('all')}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${feedCategory === 'all' ? 'bg-amber-500 text-stone-950 shadow-lg' : 'bg-stone-900 border border-stone-800 text-stone-300 hover:bg-stone-800'}`}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                    feedCategory === 'all'
+                      ? 'bg-amber-500 text-stone-950 shadow-lg'
+                      : 'bg-stone-900 border border-stone-800 text-stone-300 hover:bg-stone-800'
+                  }`}
                 >
                   {t('catAll')}
                 </button>
                 <button
                   onClick={() => setFeedCategory('devlog')}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${feedCategory === 'devlog' ? 'bg-amber-500 text-stone-950 shadow-lg' : 'bg-stone-900 border border-stone-800 text-stone-300 hover:bg-stone-800'}`}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                    feedCategory === 'devlog'
+                      ? 'bg-amber-500 text-stone-950 shadow-lg'
+                      : 'bg-stone-900 border border-stone-800 text-stone-300 hover:bg-stone-800'
+                  }`}
                 >
                   {t('catDevlog')}
                 </button>
                 <button
                   onClick={() => setFeedCategory('server')}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${feedCategory === 'server' ? 'bg-amber-500 text-stone-950 shadow-lg' : 'bg-stone-900 border border-stone-800 text-stone-300 hover:bg-stone-800'}`}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                    feedCategory === 'server'
+                      ? 'bg-amber-500 text-stone-950 shadow-lg'
+                      : 'bg-stone-900 border border-stone-800 text-stone-300 hover:bg-stone-800'
+                  }`}
                 >
                   {t('catServer')}
                 </button>
                 <button
                   onClick={() => setFeedCategory('event')}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${feedCategory === 'event' ? 'bg-amber-500 text-stone-950 shadow-lg' : 'bg-stone-900 border border-stone-800 text-stone-300 hover:bg-stone-800'}`}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                    feedCategory === 'event'
+                      ? 'bg-amber-500 text-stone-950 shadow-lg'
+                      : 'bg-stone-900 border border-stone-800 text-stone-300 hover:bg-stone-800'
+                  }`}
                 >
                   {t('catEvent')}
                 </button>
                 <button
                   onClick={() => setFeedCategory('fix')}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${feedCategory === 'fix' ? 'bg-amber-500 text-stone-950 shadow-lg' : 'bg-stone-900 border border-stone-800 text-stone-300 hover:bg-stone-800'}`}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+                    feedCategory === 'fix'
+                      ? 'bg-amber-500 text-stone-950 shadow-lg'
+                      : 'bg-stone-900 border border-stone-800 text-stone-300 hover:bg-stone-800'
+                  }`}
                 >
                   {t('catFix')}
                 </button>
@@ -615,7 +723,10 @@ export function App() {
               {/* Feed Items List */}
               <div className="space-y-6">
                 {filteredFeed.map((item) => (
-                  <div key={item.id} className="bg-stone-900/90 border border-stone-800 rounded-2xl p-8 hover:border-amber-500/40 transition-all shadow-xl">
+                  <div
+                    key={item.id}
+                    className="bg-stone-900/90 border border-stone-800 rounded-2xl p-8 hover:border-amber-500/40 transition-all shadow-xl"
+                  >
                     <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
                       <span className="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase bg-amber-500/10 text-amber-400 border border-amber-500/20">
                         {item.category}
@@ -652,13 +763,18 @@ export function App() {
               {/* Dinosaurs Grid with 3D Viewers */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {dinosaurs.map((dino) => (
-                  <div key={dino.id} className="bg-stone-900/90 border border-stone-800 rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col justify-between space-y-6">
+                  <div
+                    key={dino.id}
+                    className="bg-stone-900/90 border border-stone-800 rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col justify-between space-y-6"
+                  >
                     <div>
                       <div className="flex items-center justify-between mb-4">
                         <span className="px-3 py-1 rounded-full text-xs font-bold uppercase bg-amber-500/10 text-amber-400 border border-amber-500/30">
                           {t(dino.roleKey)}
                         </span>
-                        <span className="text-xs font-mono text-stone-400">Nahrung: {dino.diet}</span>
+                        <span className="text-xs font-mono text-stone-400">
+                          Nahrung: {dino.diet}
+                        </span>
                       </div>
 
                       <h3 className="text-2xl sm:text-3xl font-black uppercase text-white mb-2">
@@ -680,26 +796,45 @@ export function App() {
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
                         <div className="bg-stone-950 p-3 rounded-xl border border-stone-800 text-center">
                           <div className="text-[10px] text-stone-500 uppercase font-bold">Tempo</div>
-                          <div className="text-xs font-bold text-amber-400 mt-0.5">{dino.stats.speed}</div>
+                          <div className="text-xs font-bold text-amber-400 mt-0.5">
+                            {dino.stats.speed}
+                          </div>
                         </div>
                         <div className="bg-stone-950 p-3 rounded-xl border border-stone-800 text-center">
-                          <div className="text-[10px] text-stone-500 uppercase font-bold">Angriff</div>
-                          <div className="text-xs font-bold text-orange-400 mt-0.5">{dino.stats.attack}</div>
+                          <div className="text-[10px] text-stone-500 uppercase font-bold">
+                            Angriff
+                          </div>
+                          <div className="text-xs font-bold text-orange-400 mt-0.5">
+                            {dino.stats.attack}
+                          </div>
                         </div>
                         <div className="bg-stone-950 p-3 rounded-xl border border-stone-800 text-center">
-                          <div className="text-[10px] text-stone-500 uppercase font-bold">Gesundheit</div>
-                          <div className="text-xs font-bold text-emerald-400 mt-0.5">{dino.stats.hp}</div>
+                          <div className="text-[10px] text-stone-500 uppercase font-bold">
+                            Gesundheit
+                          </div>
+                          <div className="text-xs font-bold text-emerald-400 mt-0.5">
+                            {dino.stats.hp}
+                          </div>
                         </div>
                         <div className="bg-stone-950 p-3 rounded-xl border border-stone-800 text-center">
-                          <div className="text-[10px] text-stone-500 uppercase font-bold">Zähmung</div>
-                          <div className="text-xs font-bold text-blue-400 mt-0.5">{dino.stats.taming}</div>
+                          <div className="text-[10px] text-stone-500 uppercase font-bold">
+                            Zähmung
+                          </div>
+                          <div className="text-xs font-bold text-blue-400 mt-0.5">
+                            {dino.stats.taming}
+                          </div>
                         </div>
                       </div>
                     </div>
 
                     <div className="pt-4 border-t border-stone-800 flex items-center justify-between text-xs text-stone-400">
-                      <div><strong className="text-stone-200">Habitat:</strong> {dino.habitat}</div>
-                      <div><strong className="text-stone-200">Gefahr:</strong> <span className="text-red-400 font-bold">{dino.danger}</span></div>
+                      <div>
+                        <strong className="text-stone-200">Habitat:</strong> {dino.habitat}
+                      </div>
+                      <div>
+                        <strong className="text-stone-200">Gefahr:</strong>{' '}
+                        <span className="text-red-400 font-bold">{dino.danger}</span>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -740,10 +875,16 @@ export function App() {
                     </div>
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <h3 className="text-lg font-bold uppercase text-white">{t('milestone1Title')}</h3>
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Aktiv / Priorität 1</span>
+                        <h3 className="text-lg font-bold uppercase text-white">
+                          {t('milestone1Title')}
+                        </h3>
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                          Aktiv / Priorität 1
+                        </span>
                       </div>
-                      <p className="text-stone-300 text-sm leading-relaxed">{t('milestone1Desc')}</p>
+                      <p className="text-stone-300 text-sm leading-relaxed">
+                        {t('milestone1Desc')}
+                      </p>
                     </div>
                   </div>
 
@@ -753,10 +894,16 @@ export function App() {
                     </div>
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <h3 className="text-lg font-bold uppercase text-white">{t('milestone2Title')}</h3>
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">In Arbeit</span>
+                        <h3 className="text-lg font-bold uppercase text-white">
+                          {t('milestone2Title')}
+                        </h3>
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                          In Arbeit
+                        </span>
                       </div>
-                      <p className="text-stone-300 text-sm leading-relaxed">{t('milestone2Desc')}</p>
+                      <p className="text-stone-300 text-sm leading-relaxed">
+                        {t('milestone2Desc')}
+                      </p>
                     </div>
                   </div>
 
@@ -766,10 +913,16 @@ export function App() {
                     </div>
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <h3 className="text-lg font-bold uppercase text-white">{t('milestone3Title')}</h3>
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-stone-800 text-stone-400 border border-stone-700">Geplant</span>
+                        <h3 className="text-lg font-bold uppercase text-white">
+                          {t('milestone3Title')}
+                        </h3>
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-stone-800 text-stone-400 border border-stone-700">
+                          Geplant
+                        </span>
                       </div>
-                      <p className="text-stone-300 text-sm leading-relaxed">{t('milestone3Desc')}</p>
+                      <p className="text-stone-300 text-sm leading-relaxed">
+                        {t('milestone3Desc')}
+                      </p>
                     </div>
                   </div>
 
@@ -779,10 +932,16 @@ export function App() {
                     </div>
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <h3 className="text-lg font-bold uppercase text-white">{t('milestone4Title')}</h3>
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">Langzeit</span>
+                        <h3 className="text-lg font-bold uppercase text-white">
+                          {t('milestone4Title')}
+                        </h3>
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                          Langzeit
+                        </span>
                       </div>
-                      <p className="text-stone-300 text-sm leading-relaxed">{t('milestone4Desc')}</p>
+                      <p className="text-stone-300 text-sm leading-relaxed">
+                        {t('milestone4Desc')}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -822,7 +981,7 @@ export function App() {
                   </div>
                   <h3 className="text-xl font-bold uppercase text-white">Basalt-Festungsbau</h3>
                   <p className="text-stone-300 text-sm leading-relaxed">
-                    Nutze verstärkte Basaltmauern und Obsidian-Verteidigungsanlagen, um deine Basis gegen feindliche Stammesübergriffe und aggressive T-Rex Horden zu schützen.
+                    Nutze verstärkte Basaltmauern und Obsidian-Verteidigungsanlagen, um deine Basis gegen feindliche Stammesübergriffe und aggressive T-Rex-Horden zu schützen.
                   </p>
                 </div>
 
@@ -883,14 +1042,21 @@ export function App() {
               {/* Servers Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {servers.map((srv) => (
-                  <div key={srv.id} className="bg-stone-900/90 border border-stone-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between space-y-6">
+                  <div
+                    key={srv.id}
+                    className="bg-stone-900/90 border border-stone-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between space-y-6"
+                  >
                     <div>
                       <div className="flex items-center justify-between mb-4">
-                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase ${
-                          srv.status === 'online' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' :
-                          srv.status === 'maintenance' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' :
-                          'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-                        }`}>
+                        <span
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase ${
+                            srv.status === 'online'
+                              ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                              : srv.status === 'maintenance'
+                                ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                                : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                          }`}
+                        >
                           {srv.status}
                         </span>
                         <span className="text-xs font-mono text-stone-500">{srv.version}</span>
@@ -900,8 +1066,12 @@ export function App() {
                     </div>
 
                     <div className="pt-4 border-t border-stone-800 flex items-center justify-between">
-                      <span className="text-xs text-stone-400 font-bold uppercase">{t('registeredPlayersLabel')}</span>
-                      <span className="text-lg font-black text-amber-400 font-mono">{new Intl.NumberFormat(lang).format(srv.registeredPlayers)}</span>
+                      <span className="text-xs text-stone-400 font-bold uppercase">
+                        {t('registeredPlayersLabel')}
+                      </span>
+                      <span className="text-lg font-black text-amber-400 font-mono">
+                        {new Intl.NumberFormat(lang).format(srv.registeredPlayers)}
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -914,7 +1084,9 @@ export function App() {
                     <Sparkles className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-2xl font-black uppercase text-white">{t('giftCodesTitle')}</h2>
+                    <h2 className="text-2xl font-black uppercase text-white">
+                      {t('giftCodesTitle')}
+                    </h2>
                     <p className="text-stone-400 text-xs sm:text-sm">{t('giftCodesDesc')}</p>
                   </div>
                 </div>
@@ -923,11 +1095,16 @@ export function App() {
                   {[
                     { code: 'ASHVALE-VOLCANO-84', desc: '1.000 Obsidian & 5x Fleisch' },
                     { code: 'TRIBE-ALPHA-SURVIVE', desc: 'Exklusiver Stammes-Schild Skin' },
-                    { code: 'GLUM-BASALT-2026', desc: '2x Wachstums-Boost Potion' }
+                    { code: 'GLUM-BASALT-2026', desc: '2x Wachstums-Boost Potion' },
                   ].map((item, idx) => (
-                    <div key={idx} className="bg-stone-950 border border-stone-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                    <div
+                      key={idx}
+                      className="bg-stone-950 border border-stone-800 rounded-2xl p-5 flex flex-col justify-between space-y-4"
+                    >
                       <div>
-                        <div className="font-mono font-black text-amber-400 text-lg tracking-wider mb-1">{item.code}</div>
+                        <div className="font-mono font-black text-amber-400 text-lg tracking-wider mb-1">
+                          {item.code}
+                        </div>
                         <div className="text-xs text-stone-400">{item.desc}</div>
                       </div>
                       <button
@@ -976,9 +1153,11 @@ export function App() {
                     <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 mb-6 font-black text-xl">
                       DS
                     </div>
-                    <h3 className="text-2xl font-black uppercase text-white mb-2">{t('discordCard')}</h3>
+                    <h3 className="text-2xl font-black uppercase text-white mb-2">
+                      {t('discordCard')}
+                    </h3>
                     <p className="text-stone-300 text-sm leading-relaxed mb-6">
-                      Diskutiere mit über 25.000 Überlebenden, suche nach Stammesmitgliedern und erhalte exklusive Alpha-News.
+                      Diskutiere mit der Community, suche nach Stammesmitgliedern und erhalte exklusive Alpha-News.
                     </p>
                     <div className="text-xs font-mono text-stone-500 bg-stone-950 p-3 rounded-xl border border-stone-800">
                       {customLinks.discord}
@@ -1001,9 +1180,11 @@ export function App() {
                     <div className="w-12 h-12 rounded-2xl bg-pink-500/10 border border-pink-500/30 flex items-center justify-center text-pink-400 mb-6 font-black text-xl">
                       TK
                     </div>
-                    <h3 className="text-2xl font-black uppercase text-white mb-2">{t('tiktokCard')}</h3>
+                    <h3 className="text-2xl font-black uppercase text-white mb-2">
+                      {t('tiktokCard')}
+                    </h3>
                     <p className="text-stone-300 text-sm leading-relaxed mb-6">
-                      Folge unseren täglichen Devlogs, Cinematic Teasern und epischen Dino-Zähmungsmomenten auf TikTok.
+                      Folge unseren Devlogs, Cinematic Teasern und Dino-Zähmungsmomenten auf TikTok.
                     </p>
                     <div className="text-xs font-mono text-stone-500 bg-stone-950 p-3 rounded-xl border border-stone-800">
                       {customLinks.tiktok}
@@ -1029,8 +1210,12 @@ export function App() {
                       <Settings className="w-5 h-5" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-black uppercase text-white">Link-Konfigurator</h2>
-                      <p className="text-stone-400 text-xs">Passe deine Domain- und Social-Media-Ziele lokal an.</p>
+                      <h2 className="text-xl font-black uppercase text-white">
+                        Link-Konfigurator
+                      </h2>
+                      <p className="text-stone-400 text-xs">
+                        Passe deine Domain- und Social-Media-Ziele lokal an.
+                      </p>
                     </div>
                   </div>
                   {!editingLinks && (
@@ -1044,9 +1229,14 @@ export function App() {
                 </div>
 
                 {editingLinks ? (
-                  <form onSubmit={handleSaveLinks} className="space-y-4 pt-4 border-t border-stone-800">
+                  <form
+                    onSubmit={handleSaveLinks}
+                    className="space-y-4 pt-4 border-t border-stone-800"
+                  >
                     <div>
-                      <label className="block text-xs font-bold uppercase text-stone-400 mb-1">Domain (dinosurvival.dpdns.org)</label>
+                      <label className="block text-xs font-bold uppercase text-stone-400 mb-1">
+                        Domain (dinosurvival.dpdns.org)
+                      </label>
                       <input
                         type="text"
                         value={tempLinks.domain}
@@ -1055,7 +1245,9 @@ export function App() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold uppercase text-stone-400 mb-1">Discord Invite URL</label>
+                      <label className="block text-xs font-bold uppercase text-stone-400 mb-1">
+                        Discord Invite URL
+                      </label>
                       <input
                         type="text"
                         value={tempLinks.discord}
@@ -1064,7 +1256,9 @@ export function App() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold uppercase text-stone-400 mb-1">TikTok Channel URL</label>
+                      <label className="block text-xs font-bold uppercase text-stone-400 mb-1">
+                        TikTok Channel URL
+                      </label>
                       <input
                         type="text"
                         value={tempLinks.tiktok}
@@ -1081,7 +1275,10 @@ export function App() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => { setTempLinks(customLinks); setEditingLinks(false); }}
+                        onClick={() => {
+                          setTempLinks(customLinks);
+                          setEditingLinks(false);
+                        }}
                         className="px-6 py-3 bg-stone-800 hover:bg-stone-700 text-stone-300 font-bold text-xs uppercase rounded-xl transition-all cursor-pointer"
                       >
                         Abbrechen
@@ -1097,9 +1294,18 @@ export function App() {
                   </form>
                 ) : (
                   <div className="pt-4 border-t border-stone-800 space-y-2 text-xs font-mono text-stone-300">
-                    <div><strong className="text-stone-500 uppercase">Domain:</strong> {customLinks.domain}</div>
-                    <div><strong className="text-stone-500 uppercase">Discord:</strong> {customLinks.discord}</div>
-                    <div><strong className="text-stone-500 uppercase">TikTok:</strong> {customLinks.tiktok}</div>
+                    <div>
+                      <strong className="text-stone-500 uppercase">Domain:</strong>{' '}
+                      {customLinks.domain}
+                    </div>
+                    <div>
+                      <strong className="text-stone-500 uppercase">Discord:</strong>{' '}
+                      {customLinks.discord}
+                    </div>
+                    <div>
+                      <strong className="text-stone-500 uppercase">TikTok:</strong>{' '}
+                      {customLinks.tiktok}
+                    </div>
                   </div>
                 )}
               </div>
@@ -1110,28 +1316,40 @@ export function App() {
         {/* FOOTER */}
         <footer className="border-t border-stone-800/80 bg-stone-900/90 py-12 px-6 lg:px-16 mt-20">
           <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
-            
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 p-0.5 flex items-center justify-center overflow-hidden border border-amber-400/30">
-                <img src="./assets/logo.png" alt="Logo" className="w-full h-full object-cover rounded-lg" />
+                <img
+                  src="./assets/logo.png"
+                  alt="Logo"
+                  className="w-full h-full object-cover rounded-lg"
+                />
               </div>
               <span className="font-black uppercase tracking-wider text-amber-500 text-sm">
                 Ashvale Tribes
               </span>
             </div>
 
-            <p className="text-stone-400 text-xs font-mono">
-              {t('footerText')}
-            </p>
+            <p className="text-stone-400 text-xs font-mono">{t('footerText')}</p>
 
             <div className="flex items-center gap-4 text-xs font-bold uppercase text-stone-400">
-              <a href="./admin.html" className="hover:text-amber-400 transition-colors">Admin Zentrale</a>
-              <button onClick={() => setActiveTab('support')} className="hover:text-amber-400 transition-colors">GoFundMe Spenden</button>
-              <button onClick={() => setActiveTab('servers')} className="hover:text-amber-400 transition-colors">Server Status</button>
+              <a href="./admin.html" className="hover:text-amber-400 transition-colors">
+                Admin Zentrale
+              </a>
+              <button
+                onClick={() => setActiveTab('support')}
+                className="hover:text-amber-400 transition-colors"
+              >
+                GoFundMe Spenden
+              </button>
+              <button
+                onClick={() => setActiveTab('servers')}
+                className="hover:text-amber-400 transition-colors"
+              >
+                Server Status
+              </button>
             </div>
           </div>
         </footer>
-
       </div>
     </ErrorBoundary>
   );
