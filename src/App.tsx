@@ -483,7 +483,7 @@ export function App() {
                       <Users className="w-5 h-5 text-amber-400 animate-pulse" />
                       <div className="text-left">
                         <div className="text-xl sm:text-2xl font-black text-amber-400 font-mono tracking-wider">
-                          {totalPlayers.toLocaleString()}
+                          {new Intl.NumberFormat(lang).format(totalPlayers)}
                         </div>
                         <div className="text-[10px] sm:text-xs text-stone-400 uppercase font-bold tracking-wider">
                           {t('serverPlayersTotal')}
@@ -890,8 +890,8 @@ export function App() {
                     </div>
 
                     <div className="pt-4 border-t border-stone-800 flex items-center justify-between">
-                      <span className="text-xs text-stone-400 font-bold uppercase">Registrierte Spieler</span>
-                      <span className="text-lg font-black text-amber-400 font-mono">{srv.registeredPlayers.toLocaleString()}</span>
+                      <span className="text-xs text-stone-400 font-bold uppercase">{t('registeredPlayersLabel')}</span>
+                      <span className="text-lg font-black text-amber-400 font-mono">{new Intl.NumberFormat(lang).format(srv.registeredPlayers)}</span>
                     </div>
                   </div>
                 ))}

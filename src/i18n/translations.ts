@@ -58,6 +58,7 @@ export const translations: Record<string, Record<string, string>> = {
     discordCard: 'Offizieller Discord Server',
     tiktokCard: 'TikTok Devlogs & Teaser',
     footerText: 'Ashvale Tribes — Glut & Basalt. Alle Rechte vorbehalten.',
+    registeredPlayersLabel: 'Registrierte Spieler',
   },
   en: {
     title: 'Ashvale Tribes',
@@ -118,6 +119,7 @@ export const translations: Record<string, Record<string, string>> = {
     discordCard: 'Official Discord Server',
     tiktokCard: 'TikTok Devlogs & Teasers',
     footerText: 'Ashvale Tribes — Embers & Basalt. All rights reserved.',
+    registeredPlayersLabel: 'Registered Players',
   },
   tr: {
     title: 'Ashvale Tribes',
@@ -178,6 +180,7 @@ export const translations: Record<string, Record<string, string>> = {
     discordCard: 'Resmi Discord Sunucusu',
     tiktokCard: 'TikTok Günlükleri',
     footerText: 'Ashvale Tribes — Köz ve Bazalt. Tüm hakları saklıdır.',
+    registeredPlayersLabel: 'Kayıtlı Oyuncular',
   },
   fr: {
     title: 'Ashvale Tribes',
@@ -238,10 +241,11 @@ export const translations: Record<string, Record<string, string>> = {
     discordCard: 'Serveur Discord Officiel',
     tiktokCard: 'TikTok Devlogs & Teasers',
     footerText: 'Ashvale Tribes — Braises & Basalte. Tous droits réservés.',
+    registeredPlayersLabel: 'Joueurs Inscrits',
   },
   pl: {
     title: 'Ashvale Tribes',
-    subtitle: 'Żar i Bazalt – Osada Prehistoryczna',
+    subtitle: 'Żار i Bazalt – Osada Prehistoryczna',
     navOverview: 'Przegląd',
     navFeed: 'Aktualności i Aktywność',
     navBestiary: 'Bestiariusz Dino',
@@ -298,6 +302,7 @@ export const translations: Record<string, Record<string, string>> = {
     discordCard: 'Oficjalny Serwer Discord',
     tiktokCard: 'TikTok Devlogi i Zapowiedzi',
     footerText: 'Ashvale Tribes — Żar i Bazalt. Wszelkie prawa zastrzeżone.',
+    registeredPlayersLabel: 'Zarejestrowani Gracze',
   },
   nl: {
     title: 'Ashvale Tribes',
@@ -358,6 +363,7 @@ export const translations: Record<string, Record<string, string>> = {
     discordCard: 'Officiële Discord Server',
     tiktokCard: 'TikTok Devlogs & Teasers',
     footerText: 'Ashvale Tribes — Gloed & Basalt. Alle rechten voorbehouden.',
+    registeredPlayersLabel: 'Geregistreerde Spelers',
   },
   ko: {
     title: 'Ashvale Tribes',
@@ -418,6 +424,7 @@ export const translations: Record<string, Record<string, string>> = {
     discordCard: '공식 디스코드 서버',
     tiktokCard: '틱톡 개발 일지 및 티저',
     footerText: 'Ashvale Tribes — 용암과 현무암. All rights reserved.',
+    registeredPlayersLabel: '등록된 플레이어',
   },
   zh: {
     title: 'Ashvale Tribes',
@@ -478,5 +485,6 @@ export const translations: Record<string, Record<string, string>> = {
     discordCard: '官方 Discord 服务器',
     tiktokCard: 'TikTok 开发日志与预告',
     footerText: 'Ashvale Tribes — 熔岩与玄武岩. 保留所有权利。',
+    registeredPlayersLabel: '注册玩家',
   }
 };
